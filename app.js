@@ -171,8 +171,8 @@ function playIntroduction(startedAt) {
     const remaining = (first ? 5000 : 10000) - elapsed;
     $('#intro-countdown').textContent = String(Math.ceil(remaining / 1000));
     const message = first
-      ? 'Välkommen till årets secret santa tilldelning'
-      : 'Skriv din personliga kod för att få reda på vem du har blivit tilldelad';
+      ? 'Välkommen till årets secret santa tilldelning...'
+      : '...Skriv din personliga kod för att få reda på vem du har blivit tilldelad';
     if (text.textContent !== message) {
       text.textContent = message;
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
