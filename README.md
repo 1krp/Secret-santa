@@ -2,10 +2,6 @@
 
 Familjens svenska Secret Santa: lösenord, namnval med bekräftelse, gyllene skrapbiljett och ett litet tomtespel. Byggd för GitHub Pages utan server eller externa JavaScript-beroenden.
 
-Deltagare: Oscar, Heidi, Olof, Arnaud, Magnus, Katja och Cajsa. Julklappsbudget: cirka 400 kr. Julklapparna byts på julafton, den 24 december 2026. Tid och plats är ännu inte bestämda. Inga parningsundantag är konfigurerade.
-
-Oscar ger till Magnus enligt en fast parning. Övriga mottagare lottas med samma regler om en givare och en mottagare per person och inga självparningar.
-
 ## Starta lokalt
 
 Kräver Node.js 22 eller senare. Ingen installation av paket behövs.
@@ -23,7 +19,7 @@ npm run build
 
 ## Lottningen och Oscars överraskning
 
-`data/event.json` innehåller en sparad, krypterad lottning. Varje deltagare ger till exakt en annan person och får av exakt en person. Inga parningar skrivs ut i terminalen eller visas för organisatören. Oscar öppnar sin egen biljett på samma sätt som resten av familjen.
+`data/event.json` innehåller en sparad, krypterad lottning. Varje deltagare ger till exakt en annan person och får av exakt en person. Inga parningar skrivs ut i terminalen eller visas för organisatören. 
 
 Alla enheter använder samma fil. Att ladda om sidan, byta enhet, starta om servern eller publicera igen lottar **inte** om. Behåll och versionshantera `data/event.json`. Lottningen sparas inte enbart i webbläsaren.
 
