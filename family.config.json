@@ -1,0 +1,23 @@
+{
+  "id": "familjejul-2026",
+  "title": "Secret santa",
+  "year": 2026,
+  "demo": false,
+  "budget": 400,
+  "budgetApproximate": true,
+  "currency": "SEK",
+  "exchangeDate": "2026-12-24",
+  "exchangeTime": null,
+  "location": null,
+  "exclusions": [],
+  "fixedAssignments": [["oscar", "magnus"]],
+  "participants": [
+    { "id": "oscar", "name": "Oscar" },
+    { "id": "heidi", "name": "Heidi" },
+    { "id": "olof", "name": "Olof" },
+    { "id": "arnaud", "name": "Arnaud" },
+    { "id": "magnus", "name": "Magnus" },
+    { "id": "katja", "name": "Katja" },
+    { "id": "cajsa", "name": "Cajsa" }
+  ]
+}

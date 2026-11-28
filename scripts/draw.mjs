@@ -1,0 +1,17 @@
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createEvent } from './lib.mjs';
+
+const config = JSON.parse(await readFile(new URL('../family.config.json', import.meta.url), 'utf8'));
+try { process.loadEnvFile('.env.local'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+const demo = process.argv.includes('--demo');
+if (demo && !config.demo) throw new Error('--demo kan bara användas när demo är true.');
+const password = demo ? 'julmys2026' : process.env.SECRET_SANTA_PASSWORD;
+if (!password) throw new Error('Sätt SECRET_SANTA_PASSWORD i .env.local först. Se .env.example.');
+const target = new URL('../data/event.json', import.meta.url);
+let previous;
+try { previous = JSON.parse(await readFile(target, 'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+const event = await createEvent(config, password, previous, process.argv.includes('--redraw'), process.env.PREVIOUS_SECRET_SANTA_PASSWORD || password);
+await mkdir(new URL('../data/', import.meta.url), { recursive: true });
+await writeFile(target, `${JSON.stringify(event, null, 2)}\n`);
+console.log(previous && previous.drawId === event.drawId ? 'Familjeuppgifterna är uppdaterade. Alla lottningar är oförändrade.' : 'Lottningen är sparad och krypterad. Inga parningar visas.');
+if (demo) console.log('Demolösenord: julmys2026');

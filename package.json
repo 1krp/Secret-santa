@@ -1,0 +1,14 @@
+{
+  "name": "julhemligt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "draw": "node scripts/draw.mjs",
+    "draw:demo": "node scripts/draw.mjs --demo",
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  }
+}
