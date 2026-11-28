@@ -1,4 +1,3 @@
-import { createGame } from './game.js?v=personal-codes-1';
 import { createScratch } from './scratch.js';
 import { startWinter } from './winter.js';
 import { normalizePersonalCode, personalCodePrefix } from './personal-codes.js';
@@ -14,52 +13,46 @@ const store = {
   set(key, value, session = false) { try { (session ? sessionStorage : localStorage).setItem(key, value); } catch { /* The site also works without storage. */ } },
   remove(key, session = false) { try { (session ? sessionStorage : localStorage).removeItem(key); } catch { /* Storage may be disabled. */ } }
 };
-let event, family, key, personalKey, currentPerson, recipient, scratch;
-let previousGameView = 'code';
+let event, family, personalKey, currentPerson, recipient, scratch;
 let backgroundViewing = false, backgroundScrollY = 0;
 let introTimer = null;
-const sessionKey = () => `julhemligt:${event.eventId}:session`;
 const introKey = () => `julhemligt:${event.eventId}:intro`;
+const startedKey = () => `julhemligt:${event.eventId}:started`;
 const personKey = () => `julhemligt:${event.eventId}:${event.drawId}:person`;
 const personalSessionKey = () => `julhemligt:${event.eventId}:${event.drawId}:personal-access`;
-const game = createGame({ store, onFinish: () => {} });
 
-async function decrypt(envelope, withKey = key) {
+async function decrypt(envelope, withKey) {
   const bytes = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromBase64(envelope.iv) }, withKey, fromBase64(envelope.ciphertext));
   return JSON.parse(new TextDecoder().decode(bytes));
 }
-async function passwordKey(password, salt = event.crypto.salt) {
-  const material = await crypto.subtle.importKey('raw', utf8.encode(password), 'PBKDF2', false, ['deriveKey']);
+async function codeKey(code, salt) {
+  const material = await crypto.subtle.importKey('raw', utf8.encode(code), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: fromBase64(salt), iterations: event.crypto.iterations, hash: 'SHA-256' }, material, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
 }
 function showView(name, focus = true) {
   clearTimeout(introTimer);
   introTimer = null;
   setBackgroundViewing(false);
-  game.stop();
   document.body.classList.toggle('intro-playing', name === 'intro');
   document.querySelectorAll('.view').forEach(view => { view.hidden = view.id !== `${name}-view`; });
   $('#loading').hidden = true;
-  const unlocked = Boolean(family && key);
-  const controlsVisible = unlocked && name !== 'intro';
+  const controlsVisible = Boolean(family) && !['login', 'intro', 'error'].includes(name);
   $('#home-link').hidden = !controlsVisible;
-  $('#game-link').hidden = !controlsVisible;
   $('#logout').hidden = !controlsVisible;
   $('#background-toggle').hidden = !controlsVisible || name === 'login' || name === 'error';
   if (name === 'code') {
-    $('#personal-code').value = ''; $('#personal-code').type = 'password';
+    $('#personal-code').value = ''; $('#personal-code').type = 'text';
     $('#personal-code-error').textContent = '';
-    $('#toggle-personal-code').setAttribute('aria-label', 'Visa personlig kod');
-    $('#toggle-personal-code').setAttribute('aria-pressed', 'false');
+    $('#toggle-personal-code').setAttribute('aria-label', 'Dölj personlig kod');
+    $('#toggle-personal-code').setAttribute('aria-pressed', 'true');
   }
   if (focus) { $('#main').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
 }
 function setBackgroundViewing(visible) {
-  if (visible === backgroundViewing || (visible && (!family || !key || document.body.classList.contains('intro-playing')))) return;
+  if (visible === backgroundViewing || (visible && (!family || document.body.classList.contains('intro-playing')))) return;
   const toggle = $('#background-toggle');
   if (visible) {
     backgroundScrollY = window.scrollY;
-    game.pause();
     toggle.focus({ preventScroll: true });
     $('#celebration').replaceChildren();
   }
@@ -111,7 +104,7 @@ function showCodeEntry() {
   store.remove(personKey());
   personalKey = null; currentPerson = null; recipient = null;
   $('#personal-code').value = ''; $('#personal-code-error').textContent = '';
-  showView('code'); game.setPlayer('family', event.eventId);
+  showView('code');
 }
 async function openTicket(person, ticketKey = personalKey) {
   if (!ticketKey) { showCodeEntry(); return; }
@@ -167,7 +160,7 @@ function playIntroduction(startedAt) {
   showView('intro');
   const text = $('#intro-text');
   function advance() {
-    if (!family || !key || !document.body.classList.contains('intro-playing')) return;
+    if (!family || !document.body.classList.contains('intro-playing')) return;
     const elapsed = Math.max(0, Date.now() - startedAt);
     if (elapsed >= 10000) {
       store.remove(introKey(), true);
@@ -175,6 +168,8 @@ function playIntroduction(startedAt) {
       return;
     }
     const first = elapsed < 5000;
+    const remaining = (first ? 5000 : 10000) - elapsed;
+    $('#intro-countdown').textContent = String(Math.ceil(remaining / 1000));
     const message = first
       ? 'Välkommen till årets secret santa tilldelning'
       : 'Skriv din personliga kod för att få reda på vem du har blivit tilldelad';
@@ -184,25 +179,16 @@ function playIntroduction(startedAt) {
         text.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 400, easing: 'ease-out' });
       }
     }
-    introTimer = setTimeout(advance, (first ? 5000 : 10000) - elapsed);
+    introTimer = setTimeout(advance, Math.min(100, remaining));
   }
   advance();
 }
-async function afterUnlock({ introduction = false } = {}) {
-  family = await decrypt(event.payload);
-  game.setFamily(family.participants, event.eventId);
-  renderFamilyDetails();
+async function resumeVisit() {
   const pendingIntro = store.get(introKey(), true);
-  if (introduction || pendingIntro !== null) {
+  if (pendingIntro !== null) {
     const savedStart = Number(pendingIntro);
-    const startedAt = introduction || !Number.isFinite(savedStart) ? Date.now() : savedStart;
+    const startedAt = Number.isFinite(savedStart) ? savedStart : Date.now();
     store.set(introKey(), String(startedAt), true);
-    store.remove(personKey());
-    store.remove(personalSessionKey(), true);
-    personalKey = null;
-    currentPerson = null;
-    recipient = null;
-    game.setPlayer('family', event.eventId);
     playIntroduction(startedAt);
     return;
   }
@@ -214,43 +200,34 @@ async function afterUnlock({ introduction = false } = {}) {
       if (remembered) {
         const ticketKey = await crypto.subtle.importKey('raw', fromBase64(saved.key), 'AES-GCM', true, ['decrypt']);
         await openTicket(remembered, ticketKey);
-        game.setPlayer(remembered.id, event.eventId);
         return;
       }
     } catch { /* An expired personal session returns to code entry. */ }
     store.remove(personalSessionKey(), true);
   }
-  showCodeEntry();
+  if (store.get(startedKey(), true)) showCodeEntry();
+  else showView('login', false);
 }
 function fatal(error) {
   console.error('Secret santa:', error.message);
   $('#fatal-error').textContent = error.message || 'Sidan kunde inte laddas. Försök igen om en liten stund.';
   showView('error');
 }
-$('#login-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  if ($('#unlock-button').disabled) return;
-  $('#unlock-button').disabled = true; $('#unlock-button').textContent = 'Vi öppnar julen…'; $('#login-error').textContent = '';
-  try {
-    key = await passwordKey($('#password').value);
-    family = await decrypt(event.payload);
-    store.set(sessionKey(), toBase64(await crypto.subtle.exportKey('raw', key)), true);
-    $('#password').value = '';
-    await afterUnlock({ introduction: true });
-  } catch (error) {
-    key = null; family = null;
-    $('#login-error').textContent = 'Psst… det var inte rätt lösenord. Prova igen.';
-    $('#password').focus();
-  } finally { $('#unlock-button').disabled = false; $('#unlock-button').replaceChildren(document.createTextNode('Fortsätt '), safeText('span', '✧')); }
-});
-$('#toggle-password').addEventListener('click', () => {
-  const visible = $('#password').type === 'password'; $('#password').type = visible ? 'text' : 'password';
-  $('#toggle-password').setAttribute('aria-label', visible ? 'Dölj lösenord' : 'Visa lösenord'); $('#toggle-password').setAttribute('aria-pressed', String(visible));
+$('#start-button').addEventListener('click', () => {
+  if (!family) return;
+  store.set(startedKey(), '1', true);
+  store.set(introKey(), String(Date.now()), true);
+  store.remove(personKey());
+  store.remove(personalSessionKey(), true);
+  personalKey = null; currentPerson = null; recipient = null;
+  playIntroduction(Date.now());
 });
 $('#logout').addEventListener('click', () => {
   store.remove(introKey(), true);
+  store.remove(startedKey(), true);
+  store.remove(personKey());
   store.remove(personalSessionKey(), true);
-  store.remove(sessionKey(), true); key = null; personalKey = null; family = null; currentPerson = null; recipient = null;
+  personalKey = null; currentPerson = null; recipient = null;
   $('#personal-code').value = '';
   scratch?.destroy(); $('#recipient-name').textContent = ''; $('#reveal-message').textContent = ''; $('#identity-pill').textContent = '';
   showView('login');
@@ -265,10 +242,9 @@ $('#personal-code-form').addEventListener('submit', async e => {
     const prefix = personalCodePrefix(code);
     const person = family.participants.find(p => prefix && p.access?.prefix === prefix);
     if (!person) throw new Error('Fel kod.');
-    const ticketKey = await passwordKey(code, person.access.salt);
+    const ticketKey = await codeKey(code, person.access.salt);
     await openTicket(person, ticketKey);
     $('#personal-code').value = '';
-    game.setPlayer(person.id, event.eventId);
   } catch {
     $('#personal-code-error').textContent = 'Koden stämmer inte. Kontrollera koden du har fått och försök igen.';
     $('#personal-code').focus();
@@ -291,33 +267,22 @@ $('#scratch-again').addEventListener('click', async () => {
   } catch (error) { fatal(error); }
 });
 $('#home-link').addEventListener('click', () => { if (currentPerson) showView('ticket'); else showView('code'); });
-function openGame() {
-  if (!family || !key) return;
-  previousGameView = currentPerson ? 'ticket' : 'code'; showView('game'); game.show();
-}
-$('#game-link').addEventListener('click', openGame); document.querySelectorAll('.open-game').forEach(button => button.addEventListener('click', openGame));
-$('#game-back').addEventListener('click', () => showView(previousGameView));
-$('#leaderboard-enter-code').addEventListener('click', showCodeEntry);
 $('#retry').addEventListener('click', () => location.reload());
 $('#background-toggle').addEventListener('click', () => setBackgroundViewing(!backgroundViewing));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && backgroundViewing) { e.preventDefault(); setBackgroundViewing(false); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) game.pause(); });
-
 async function init() {
   try {
     if (!globalThis.crypto?.subtle) throw new Error('Öppna sidan via HTTPS eller localhost för att öppna julhemligheten.');
     const response = await fetch('./data/event.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('Den sparade lottningen kunde inte laddas. Försök igen om en liten stund.');
     event = await response.json();
-    if (event.schemaVersion !== 2) throw new Error('Sidan har uppdaterats med personliga koder. Ladda om sidan för att fortsätta.');
-    const saved = store.get(sessionKey(), true);
-    if (saved) {
-      try { key = await crypto.subtle.importKey('raw', fromBase64(saved), 'AES-GCM', true, ['decrypt']); await afterUnlock(); return; }
-      catch { store.remove(sessionKey(), true); key = null; family = null; }
-    }
-    showView('login', false);
+    if (event.schemaVersion !== 3) throw new Error('Sidan har uppdaterats. Ladda om sidan för att fortsätta med din personliga kod.');
+    family = event.family;
+    store.remove(`julhemligt:${event.eventId}:session`, true);
+    renderFamilyDetails();
+    await resumeVisit();
   } catch (error) { fatal(error); }
 }
 init();

@@ -1,15 +1,116 @@
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "eventId": "familjejul-2026",
   "drawId": "9b71e7cd-e517-4472-9d7a-5827c6b78fa8",
   "configFingerprint": "47535d6746e69e914dffb5190608dc3ee1024698313579421dc6e811479c541e",
   "rosterFingerprint": "c313c9f0eb7db76ed0c67d9536b8b5991efa7b9c6ae9a39718acbaa529b9bddf",
   "crypto": {
-    "salt": "gO2hyPWRcxkq/yKDfvqeQw==",
     "iterations": 210000
   },
-  "payload": {
-    "iv": "B49qAcm3bicS7L2/",
-    "ciphertext": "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"
+  "family": {
+    "id": "familjejul-2026",
+    "title": "Secret santa",
+    "year": 2026,
+    "demo": false,
+    "personalCodesEnabled": true,
+    "budget": 400,
+    "budgetApproximate": true,
+    "currency": "SEK",
+    "exchangeDate": "2026-12-24",
+    "exchangeTime": null,
+    "location": null,
+    "exclusions": [],
+    "fixedAssignments": [
+      [
+        "oscar",
+        "magnus"
+      ]
+    ],
+    "participants": [
+      {
+        "id": "oscar",
+        "name": "Oscar",
+        "access": {
+          "prefix": "oscar",
+          "salt": "89i4PPO2/rZQvuYbPqOwAw=="
+        },
+        "assignment": {
+          "iv": "1zHVrJHM+SargZQR",
+          "ciphertext": "bDynj6vB8mBYk4zevMOn3et3tTXI0Ly5"
+        }
+      },
+      {
+        "id": "heidi",
+        "name": "Heidi",
+        "access": {
+          "prefix": "heidi",
+          "salt": "OsjGSRO2BT92idjgzUg9Hg=="
+        },
+        "assignment": {
+          "iv": "UnJe6LT5Djaq08Y7",
+          "ciphertext": "IKa/gdkbhUWhqY5e3dgZMDsYKcK++TE="
+        }
+      },
+      {
+        "id": "olof",
+        "name": "Olof",
+        "access": {
+          "prefix": "olof",
+          "salt": "Pa66I6ZsluMEkeqXZRa/ew=="
+        },
+        "assignment": {
+          "iv": "2iY2rtds8J/c8pxh",
+          "ciphertext": "NH3+pDpy+6po7zEi1qFD2vwAyTswmSfW"
+        }
+      },
+      {
+        "id": "arnaud",
+        "name": "Arnaud",
+        "access": {
+          "prefix": "arnaud",
+          "salt": "+F1P5mYIkvrund7BolVvww=="
+        },
+        "assignment": {
+          "iv": "8tKyHe3E+bpKuQjT",
+          "ciphertext": "XvdtyiHWO+ycU1UbhNsSxe2IznMnbA=="
+        }
+      },
+      {
+        "id": "magnus",
+        "name": "Magnus",
+        "access": {
+          "prefix": "magnus",
+          "salt": "ROZDgsk/bGa2PAcDcVnktA=="
+        },
+        "assignment": {
+          "iv": "PNP+rXrrxSaWo4rW",
+          "ciphertext": "0QqPj3qQfHGMRLO/ksHSVJBZm75jUCU="
+        }
+      },
+      {
+        "id": "katja",
+        "name": "Katja",
+        "access": {
+          "prefix": "katja",
+          "salt": "HW8baGvR0MSPlRWP8PreqA=="
+        },
+        "assignment": {
+          "iv": "Jy+IbXHxUP8mrtAx",
+          "ciphertext": "uRGs3y29myG1yKf23n2mcHeHO6skz9k="
+        }
+      },
+      {
+        "id": "cajsa",
+        "name": "Cajsa",
+        "access": {
+          "prefix": "cajsa",
+          "salt": "ZEYb0UlUoOGph0Nx2UEYkw=="
+        },
+        "assignment": {
+          "iv": "QGujzn4mY8mVvqfb",
+          "ciphertext": "jWtJ4KzwE4md0RSWGwa0rKd7jd9zlL8="
+        }
+      }
+    ]
   }
 }

@@ -7,8 +7,8 @@
   <meta name="description" content="En liten hemlighet. En riktigt god jul. Familjens hemliga julklappslottning.">
   <title>Secret santa · Familjens hemliga tomte</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=personal-codes-1">
-  <script type="module" src="./app.js?v=personal-codes-1"></script>
+  <link rel="stylesheet" href="./styles.css?v=start-codes-2">
+  <script type="module" src="./app.js?v=start-codes-2"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Till innehållet</a>
@@ -16,7 +16,6 @@
     <a class="brand" href="./" aria-label="Secret santa, startsida"><svg viewBox="0 0 32 36" aria-hidden="true"><path d="M4 15h24v7H4zM7 22v11h18V22M16 15v18M16 15C1 15 8 0 13 8l3 7c15 0 8-15 3-7z"/></svg><span>Secret santa</span></a>
     <nav aria-label="Huvudmeny">
       <button class="nav-link" id="home-link" hidden>Din biljett</button>
-      <button class="nav-link" id="game-link" hidden>Tomtespelet <span aria-hidden="true">✧</span></button>
       <button id="logout" class="icon-button" aria-label="Lås sidan" title="Lås sidan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg></button>
     </nav>
   </header>
@@ -24,33 +23,28 @@
     <div id="loading" class="loading"><span class="loading-star" aria-hidden="true">✧</span><p>Vi tänder julstjärnorna…</p></div>
     <section id="login-view" class="view" hidden>
       <div class="login-intro">
-          <h1>Ange familjens<br><em>lösenord.</em></h1>
-          <p class="intro-copy instruction">Skriv familjens lösenord.<br class="desktop-break"> Därefter anger du din personliga kod.</p>
-          <form id="login-form" class="login-form">
-            <label for="password" class="sr-only">Familjens lösenord</label>
-            <div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="Skriv lösenordet här" required minlength="6" aria-describedby="login-error"><button type="button" id="toggle-password" aria-label="Visa lösenord" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-            <p id="login-error" class="form-error" role="alert"></p>
-            <button class="button primary" type="submit" id="unlock-button">Fortsätt <span aria-hidden="true">✧</span></button>
-          </form>
+          <h1>En liten<br><em>julhemlighet.</em></h1>
+          <p class="intro-copy instruction">Tryck på Start för en julhälsning.<br class="desktop-break"> Därefter anger du din personliga kod.</p>
+          <button class="button primary start-button" type="button" id="start-button">Start <span aria-hidden="true">✧</span></button>
       </div>
     </section>
 
     <section id="intro-view" class="view" hidden aria-labelledby="intro-text">
       <p id="intro-text" role="status" aria-live="polite" aria-atomic="true">Välkommen till årets secret santa tilldelning</p>
+      <p id="intro-countdown" role="timer" aria-label="Sekunder kvar" aria-live="off"></p>
     </section>
 
     <section id="code-view" class="view" hidden>
       <div class="section-heading centered"><div class="eyebrow"><span class="small-star" aria-hidden="true">✳</span> NU BÖRJAR DET HEMLIGA</div><h1>Din personliga<br><em>julhemlighet.</em></h1><p class="instruction">Ange din personliga kod för att öppna din julbiljett.</p></div>
       <form id="personal-code-form" class="code-form">
         <label for="personal-code">Personlig kod</label>
-        <div class="password-wrap"><input id="personal-code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="namn123" required maxlength="64" aria-describedby="personal-code-help personal-code-error"><button type="button" id="toggle-personal-code" aria-label="Visa personlig kod" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="password-wrap"><input id="personal-code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="namn123" required maxlength="64" aria-describedby="personal-code-help personal-code-error"><button type="button" id="toggle-personal-code" aria-label="Dölj personlig kod" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
         <p id="personal-code-help" class="code-help">Skriv ditt namn och de tre siffror du har fått. Stora och små bokstäver spelar ingen roll.</p>
         <p id="personal-code-error" class="form-error" role="alert"></p>
         <button id="personal-code-submit" class="button primary" type="submit">Öppna min biljett</button>
       </form>
       <p class="quiet-note instruction">Använd bara din egen kod. Håll din mottagare hemlig.</p>
       <div class="details-strip" id="code-details"></div>
-      <div class="game-teaser"><div><span class="eyebrow">LITE JULBUS PÅ VÄGEN</span><h2>Har du tomtetajming?</h2><p>Fånga pepparkakor. Akta kolet. Rädda julfikat.</p></div><button class="button secondary open-game">Spela tomtespelet <span aria-hidden="true">✧</span></button><span class="teaser-cookie" aria-hidden="true">✿</span></div>
     </section>
 
     <section id="ticket-view" class="view" hidden>
@@ -75,31 +69,9 @@
       <div id="reveal-details" hidden>
         <p class="reveal-message" id="reveal-message" role="status"></p>
         <div class="details-strip" id="recipient-details"></div>
-        <div class="game-teaser"><div><span class="eyebrow">HEMLIGHETEN ÄR DIN. NU BLIR DET JULBUS.</span><h2>Dags att rädda julfikat?</h2><p>Tomten behöver en hjälpande hand.</p></div><button class="button secondary open-game">Spela tomtespelet <span aria-hidden="true">✧</span></button><span class="teaser-cookie" aria-hidden="true">✿</span></div>
       </div>
     </section>
 
-    <section id="game-view" class="view" hidden>
-      <button id="game-back" class="text-button">Tillbaka till julhemligheten</button>
-      <div class="section-heading centered"><div class="eyebrow"><span class="small-star" aria-hidden="true">✳</span> ETT LITET JULBUS</div><h1>Rädda <em>julfikat.</em></h1><p class="instruction">Hjälp tomten fånga pepparkakor. Låt kolet falla förbi!</p></div>
-      <div class="game-shell">
-        <p id="game-player" class="game-player instruction"></p>
-        <div class="game-stats"><span>POÄNG <strong id="game-score">0</strong></span><span>TID <strong id="game-time">30</strong></span><span>DITT REKORD <strong id="game-best">0</strong></span></div>
-        <div class="game-board" id="game-board">
-          <canvas id="game-canvas" aria-label="Flytta tomten med piltangenterna, musen eller fingret och fånga fallande pepparkakor."></canvas>
-          <div id="game-overlay" class="game-overlay"><span class="game-intro-star" aria-hidden="true">✳</span><h2 id="game-overlay-title">Redo, lilla tomte?</h2><p id="game-overlay-copy" class="instruction">30 sekunder. Så många pepparkakor du hinner.<br>Pepparkaka +10 · Kol −15</p><button class="button primary" id="game-start">Nu kör vi!</button></div>
-        </div>
-        <div class="game-controls"><button id="game-left" class="game-direction" aria-label="Flytta tomten åt vänster">Vänster</button><span class="instruction">Dra med fingret, flytta musen eller använd piltangenterna</span><button id="game-right" class="game-direction" aria-label="Flytta tomten åt höger">Höger</button></div>
-        <p class="game-live sr-only" id="game-live" role="status"></p>
-        <section class="leaderboard" aria-labelledby="leaderboard-title">
-          <div class="leaderboard-heading"><div><div class="eyebrow">FAMILJENS PEPPARKAKSMÄSTARE</div><h2 id="leaderboard-title">Julens topplista<span aria-hidden="true"> ✧</span></h2></div><span class="local-label">På den här enheten</span></div>
-          <p id="leaderboard-hint" class="instruction"></p>
-          <button id="leaderboard-enter-code" class="text-button">Ange din personliga kod för att spara ditt resultat</button>
-          <div class="leaderboard-scroll"><table><caption class="sr-only">Familjens bästa poäng på den här enheten</caption><thead><tr><th scope="col">Plats</th><th scope="col">Tomte</th><th scope="col">Bästa poäng</th></tr></thead><tbody id="leaderboard-rows"></tbody></table></div>
-          <p class="leaderboard-note">Ditt bästa resultat sparas automatiskt när du spelar klart. Resultaten delas inte mellan olika enheter.</p>
-        </section>
-      </div>
-    </section>
     <section id="error-view" class="view error-view" hidden><span class="loading-star" aria-hidden="true">✧</span><h1>En liten fnurra<br>på <em>julbandet.</em></h1><p id="fatal-error">Sidan kunde inte laddas. Försök igen om en liten stund.</p><button class="button primary" id="retry">Försök igen</button></section>
   </main>
   <button id="background-toggle" class="background-toggle" type="button" aria-controls="site-header main" aria-pressed="false" hidden>

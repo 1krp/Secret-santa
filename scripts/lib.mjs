@@ -93,15 +93,22 @@ export async function unseal(envelope, key) {
 
 export async function createEvent(config, password, previous, redraw = false, previousPassword = password, options = {}) {
   validateConfig(config);
-  if (password.length < 6) throw new Error('Välj ett lösenord med minst sex tecken.');
   const codes = options.personalCodes;
-  if (config.personalCodesEnabled || previous?.schemaVersion === 2 || codes) validatePersonalCodes(codes, config.participants);
+  const usesCodes = config.personalCodesEnabled || previous?.schemaVersion >= 2 || codes;
+  if (usesCodes) validatePersonalCodes(codes, config.participants);
+  else if (typeof password !== 'string' || password.length < 6) throw new Error('Välj ett lösenord med minst sex tecken.');
   let assignments;
   if (previous && !redraw) {
     if (previous.rosterFingerprint !== rosterFingerprint(config)) throw new Error('Deltagarna, undantagen eller de fasta parningarna har ändrats. Använd --redraw för att uttryckligen göra en ny lottning.');
-    const oldKey = await deriveKey(previousPassword, previous.crypto.salt);
-    let oldPayload;
-    try { oldPayload = await unseal(previous.payload, oldKey); }
+    let oldKey, oldPayload;
+    try {
+      if (previous.schemaVersion === 3) oldPayload = previous.family;
+      else {
+        if (!previousPassword) throw new Error('Det gamla lösenordet behövs för migreringen.');
+        oldKey = await deriveKey(previousPassword, previous.crypto.salt);
+        oldPayload = await unseal(previous.payload, oldKey);
+      }
+    }
     catch { throw new Error('Lösenordet matchar inte den sparade lottningen. Ingenting har ändrats.'); }
     const oldCodes = options.previousPersonalCodes || codes;
     try {
@@ -111,8 +118,8 @@ export async function createEvent(config, password, previous, redraw = false, pr
       })));
     } catch { throw new Error('De personliga koderna matchar inte de sparade biljetterna. Ingenting har ändrats.'); }
   } else assignments = drawNames(config);
-  const salt = encode(webcrypto.getRandomValues(new Uint8Array(16)));
-  const key = await deriveKey(password, salt);
+  const salt = codes ? null : encode(webcrypto.getRandomValues(new Uint8Array(16)));
+  const key = codes ? null : await deriveKey(password, salt);
   const participants = await Promise.all(config.participants.map(async p => {
     if (!codes) return { ...p, assignment: await seal(assignments[p.id], key) };
     const access = { prefix: personalCodePrefix(codes[p.id]), salt: encode(webcrypto.getRandomValues(new Uint8Array(16))) };
@@ -120,12 +127,12 @@ export async function createEvent(config, password, previous, redraw = false, pr
     return { ...p, access, assignment: await seal(assignments[p.id], ticketKey) };
   }));
   return {
-    schemaVersion: codes ? 2 : 1,
+    schemaVersion: codes ? 3 : 1,
     eventId: config.id,
     drawId: previous && !redraw ? previous.drawId : randomUUID(),
     configFingerprint: fingerprint(config),
     rosterFingerprint: rosterFingerprint(config),
-    crypto: { salt, iterations: ITERATIONS },
-    payload: await seal({ ...config, participants }, key)
+    crypto: codes ? { iterations: ITERATIONS } : { salt, iterations: ITERATIONS },
+    ...(codes ? { family: { ...config, participants } } : { payload: await seal({ ...config, participants }, key) })
   };
 }
