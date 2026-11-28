@@ -13,8 +13,8 @@ export function createGame({ store, onFinish }) {
   function renderLeaderboard() {
     const standings = readLeaderboard(store, eventId, people);
     const chosen = people.find(person => person.id === personId);
-    $('#game-player').textContent = chosen ? `Du spelar som ${chosen.name}` : 'Välj ditt namn för att spara poängen i topplistan.';
-    $('#leaderboard-choose-person').hidden = Boolean(chosen);
+    $('#game-player').textContent = chosen ? `Du spelar som ${chosen.name}` : 'Ange din personliga kod för att spara poängen i topplistan.';
+    $('#leaderboard-enter-code').hidden = Boolean(chosen);
     $('#leaderboard-hint').textContent = standings.some(entry => entry.score !== null)
       ? 'Spela en hel omgång för att förbättra din placering.'
       : 'Spela en hel omgång och ta första platsen!';

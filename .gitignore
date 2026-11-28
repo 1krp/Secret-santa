@@ -5,4 +5,6 @@ dist/
 .DS_Store
 *.log
 .qa/
+/.personal-codes*.json
+/personliga-koder*.txt
 README.md

@@ -8,7 +8,7 @@ const server = createServer(async (req, res) => {
     const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
     const file = resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
     const relative = file.slice(root.length + 1).replaceAll(sep, '/');
-    const publicFile = ['index.html', 'styles.css', 'app.js', 'game.js', 'scores.js', 'scratch.js', 'winter.js', 'favicon.svg', 'data/event.json', 'assets/julkollage.jpg'].includes(relative);
+    const publicFile = ['index.html', 'styles.css', 'app.js', 'game.js', 'scores.js', 'scratch.js', 'winter.js', 'personal-codes.js', 'favicon.svg', 'data/event.json', 'assets/julkollage.jpg'].includes(relative);
     if (!file.startsWith(root + sep) || !publicFile) { res.writeHead(404); return res.end('Not found'); }
     const body = await readFile(file);
     res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });

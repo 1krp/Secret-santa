@@ -3,6 +3,7 @@
   "title": "Secret santa",
   "year": 2026,
   "demo": false,
+  "personalCodesEnabled": true,
   "budget": 400,
   "budgetApproximate": true,
   "currency": "SEK",

@@ -1,4 +1,5 @@
 import { webcrypto, randomInt, randomUUID, createHash } from 'node:crypto';
+import { normalizePersonalCode, personalCodePrefix, validatePersonalCodes } from '../personal-codes.js';
 
 const { subtle } = webcrypto;
 export const ITERATIONS = 210000;
@@ -90,9 +91,11 @@ export async function unseal(envelope, key) {
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 
-export async function createEvent(config, password, previous, redraw = false, previousPassword = password) {
+export async function createEvent(config, password, previous, redraw = false, previousPassword = password, options = {}) {
   validateConfig(config);
   if (password.length < 6) throw new Error('Välj ett lösenord med minst sex tecken.');
+  const codes = options.personalCodes;
+  if (config.personalCodesEnabled || previous?.schemaVersion === 2 || codes) validatePersonalCodes(codes, config.participants);
   let assignments;
   if (previous && !redraw) {
     if (previous.rosterFingerprint !== rosterFingerprint(config)) throw new Error('Deltagarna, undantagen eller de fasta parningarna har ändrats. Använd --redraw för att uttryckligen göra en ny lottning.');
@@ -100,13 +103,24 @@ export async function createEvent(config, password, previous, redraw = false, pr
     let oldPayload;
     try { oldPayload = await unseal(previous.payload, oldKey); }
     catch { throw new Error('Lösenordet matchar inte den sparade lottningen. Ingenting har ändrats.'); }
-    assignments = Object.fromEntries(await Promise.all(oldPayload.participants.map(async p => [p.id, await unseal(p.assignment, oldKey)])));
+    const oldCodes = options.previousPersonalCodes || codes;
+    try {
+      assignments = Object.fromEntries(await Promise.all(oldPayload.participants.map(async p => {
+        const ticketKey = p.access ? await deriveKey(normalizePersonalCode(oldCodes?.[p.id]), p.access.salt) : oldKey;
+        return [p.id, await unseal(p.assignment, ticketKey)];
+      })));
+    } catch { throw new Error('De personliga koderna matchar inte de sparade biljetterna. Ingenting har ändrats.'); }
   } else assignments = drawNames(config);
   const salt = encode(webcrypto.getRandomValues(new Uint8Array(16)));
   const key = await deriveKey(password, salt);
-  const participants = await Promise.all(config.participants.map(async p => ({ ...p, assignment: await seal(assignments[p.id], key) })));
+  const participants = await Promise.all(config.participants.map(async p => {
+    if (!codes) return { ...p, assignment: await seal(assignments[p.id], key) };
+    const access = { prefix: personalCodePrefix(codes[p.id]), salt: encode(webcrypto.getRandomValues(new Uint8Array(16))) };
+    const ticketKey = await deriveKey(normalizePersonalCode(codes[p.id]), access.salt);
+    return { ...p, access, assignment: await seal(assignments[p.id], ticketKey) };
+  }));
   return {
-    schemaVersion: 1,
+    schemaVersion: codes ? 2 : 1,
     eventId: config.id,
     drawId: previous && !redraw ? previous.drawId : randomUUID(),
     configFingerprint: fingerprint(config),
